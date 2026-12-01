@@ -237,11 +237,8 @@ public class RegisterAutomatonExporter {
         if (!g.contains("=") && !g.contains("<") && !g.contains(">")) {
             return null;
         }
-        g = g.replaceAll("TRUE", "true");
-        g = g.replaceAll("true \\&\\&", "");
-        g = g.replaceAll("\\&\\& true", "");
-        g = g.replaceAll("\\(", "").replaceAll("\\)", "");
-        return g;
+        String serializedGuard = ExpressionSerializer.serialize(guard);
+        return serializedGuard;
     }
 
     private static RegisterAutomaton.Transitions.Transition.Assignments exportAssignments(Assignment as) {
