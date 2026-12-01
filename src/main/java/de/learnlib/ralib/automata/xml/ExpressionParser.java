@@ -26,7 +26,7 @@ import gov.nasa.jpf.constraints.expressions.NumericBooleanExpression;
 import gov.nasa.jpf.constraints.expressions.NumericComparator;
 import gov.nasa.jpf.constraints.util.ExpressionUtil;
 
-/** Parses Boolean expressions with precedence !, &&, then ||. */
+/** Parses Boolean expressions with precedence !, &amp;&amp;, then ||. */
 public class ExpressionParser {
 
     public sealed interface Node permits Literal, Comparison, Not, And, Or {
