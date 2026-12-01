@@ -36,11 +36,6 @@ public class ExpressionSerializer {
 		  }
 
 		  public Void visit(Negation n, StringBuilder data) {
-			  if (n.getNegated() instanceof NumericBooleanExpression) {
-
-			  } else {
-				  throw new UnsupportedOperationException("Currently");
-			  }
 			  data.append("!").append("(");
 			  n.getNegated().accept(this, data);
 			  data.append(")");
