@@ -18,16 +18,19 @@ public class ExpressionSerializer {
 	}
 
 	private static class ExpressionSerializerVisitor extends AbstractExpressionVisitor<Void, StringBuilder> {
+                  @Override
 		  public <E> Void visit(Constant<E> c, StringBuilder data) {
 			  data.append(c.toString());
 			  return null;
 		  }
 
+                  @Override
 		  public <E> Void visit(Variable<E> v, StringBuilder data) {
 			  data.append(v.getName());
 			  return null;
 		  }
 
+                  @Override
 		  public Void visit(NumericBooleanExpression n, StringBuilder data) {
 			  n.getLeft().accept(this, data);
 			  data.append(" ").append(n.getComparator()).append(" ");
@@ -35,6 +38,7 @@ public class ExpressionSerializer {
 			  return null;
 		  }
 
+                  @Override
 		  public Void visit(Negation n, StringBuilder data) {
 			  data.append("!").append("(");
 			  n.getNegated().accept(this, data);
@@ -42,6 +46,7 @@ public class ExpressionSerializer {
 		 	  return null;
 		  }
 
+                  @Override
 		  public Void visit(PropositionalCompound n, StringBuilder data) {
 			  data.append("!").append("(");
 			  n.getLeft().accept(this, data);
@@ -50,8 +55,6 @@ public class ExpressionSerializer {
 			  data.append(")");
 			  return null;
 		  }
-
 	}
-
 
 }
