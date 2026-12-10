@@ -110,7 +110,7 @@
         <gson.version>2.15.0</gson.version>
         <error-prone.version>2.53.0</error-prone.version>
         <guava.version>33.8.0-jre</guava.version>
-        <jakarta-xml.version>4.0.5</jakarta-xml.version>
+        <jakarta-xml.version>4.0.6</jakarta-xml.version>
         <jaxb-runtime.version>4.0.9</jaxb-runtime.version>
         <jconstraints.version>0.9.9</jconstraints.version>
         <learnlib.version>19.0.0</learnlib.version>
