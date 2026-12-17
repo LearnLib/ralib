@@ -47,7 +47,7 @@ public class WpEquivalenceOracle implements IOEquivalenceOracle {
     public @Nullable DefaultQuery<PSymbolInstance, Boolean> findCounterExample(RegisterAutomaton hypothesis,
             Collection<? extends PSymbolInstance> clctn) {
 
-        WpTestSuite testSuite = new WpTestSuite(hypothesis, sizeDifference, /*strategy,*/ teachers, solver, consts, true, inputs);
+        WpTestSuite testSuite = new WpTestSuite(hypothesis, sizeDifference, /*strategy,*/ teachers, solver, consts, false, inputs);
 
         for (Word<PSymbolInstance> test : testSuite) {
             boolean hypAcc = hypothesis.accepts(test);

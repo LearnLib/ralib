@@ -10,7 +10,8 @@ import de.learnlib.ralib.TestUtil;
 import de.learnlib.ralib.automata.xml.RegisterAutomatonImporter;
 import de.learnlib.ralib.data.Constants;
 import de.learnlib.ralib.data.DataType;
-import de.learnlib.ralib.equivalence.WpEquivalenceOracle;
+import de.learnlib.ralib.equivalence.IOWpEquivalenceOracle;
+import de.learnlib.ralib.sul.SimulatorSUL;
 import de.learnlib.ralib.theory.Theory;
 import de.learnlib.ralib.tools.theories.IntegerEqualityTheory;
 import de.learnlib.ralib.words.ParameterizedSymbol;
@@ -34,7 +35,7 @@ public class RobustnessTest {
 	            theory.setUseSuffixOpt(true);
 	            teachers.put(t, theory);
 	        });
-		WpEquivalenceOracle wpEq = new WpEquivalenceOracle(loader.getRegisterAutomaton(), WP_K, teachers, consts, inputs);
+	        IOWpEquivalenceOracle wpEq = new IOWpEquivalenceOracle(new SimulatorSUL(loader.getRegisterAutomaton(), teachers, consts), WP_K, teachers, consts, inputs);
 		wpEq.findCounterExample(loader.getRegisterAutomaton(), null);
 
 	}
