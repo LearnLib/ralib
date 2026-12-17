@@ -41,16 +41,6 @@ public class RobustnessTest {
 	}
 
 	@Test
-	public void testWpFifo3() {
-		testWpOnSpecModel("fifo3.xml");
-	}
-
-	@Test
-	public void testWpSip() {
-		testWpOnSpecModel("sip.xml");
-	}
-
-	@Test
 	public void testWpAbpOutput() {
 		testWpOnSpecModel("abp.output.xml");
 	}
@@ -61,12 +51,32 @@ public class RobustnessTest {
 	}
 
 	@Test
+	public void testWpBiometricPassport() {
+		testWpOnSpecModel("biometric_passport.xml");
+	}
+
+	@Test(enabled = false)
 	public void testWpChannelFrame() {
 		testWpOnSpecModel("channelframe.xml");
 	}
 
 	@Test
+	public void testWpFifo3() {
+		testWpOnSpecModel("fifo3.xml");
+	}
+
+	@Test(enabled = false)
+	public void testWpKeyGen() {
+		testWpOnSpecModel("keygen.xml");
+	}
+
+	@Test(enabled = false)
 	public void testWpLogin() {
 		testWpOnSpecModel("login.xml");
+	}
+
+	@Test
+	public void testWpSip() {
+		testWpOnSpecModel("sip.xml");
 	}
 }

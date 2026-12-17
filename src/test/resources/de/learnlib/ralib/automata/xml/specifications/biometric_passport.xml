@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<register-automaton>
+    <alphabet>
+        <inputs>
+            <symbol name="IFailBAC"/>
+            <symbol name="ICompleteBAC"/>
+            <symbol name="ICA"/>
+            <symbol name="IAA"/>
+            <symbol name="ITA"/>
+            <symbol name="IReadFile">
+                <param type="int" name="p1"/>
+            </symbol>
+            <symbol name="IFailEAC"/>
+            <symbol name="IReset"/>
+            <symbol name="IGetChallenge"/>
+        </inputs>
+        <outputs>
+            <symbol name="ONOK"/>
+            <symbol name="OOK"/>
+        </outputs>
+    </alphabet>
+    <constants>
+        <constant type="int" name="c1">258</constant>
+        <constant type="int" name="c2">259</constant>
+        <constant type="int" name="c3">257</constant>
+    </constants>
+    <globals/>
+    <locations>
+        <location name="l0" initial="true"/>
+        <location name="l1"/>
+        <location name="l2"/>
+        <location name="l3"/>
+        <location name="l4"/>
+        <location name="l5"/>
+        <location name="l6"/>
+        <location name="l7"/>
+        <location name="l8"/>
+        <location name="l9"/>
+        <location name="l10"/>
+        <location name="l11"/>
+        <location name="l12"/>
+        <location name="l13"/>
+        <location name="l14"/>
+        <location name="l15"/>
+        <location name="l16"/>
+    </locations>
+    <transitions>
+        <transition from="l0" to="l1" symbol="IFailBAC">
+            <assignments/>
+        </transition>
+        <transition from="l0" to="l1" symbol="ICompleteBAC">
+            <assignments/>
+        </transition>
+        <transition from="l0" to="l1" symbol="ICA">
+            <assignments/>
+        </transition>
+        <transition from="l0" to="l1" symbol="IAA">
+            <assignments/>
+        </transition>
+        <transition from="l0" to="l1" symbol="ITA">
+            <assignments/>
+        </transition>
+        <transition from="l0" to="l1" symbol="IReadFile">
+            <assignments/>
+        </transition>
+        <transition from="l0" to="l1" symbol="IFailEAC">
+            <assignments/>
+        </transition>
+        <transition from="l0" to="l4" symbol="IReset">
+            <assignments/>
+        </transition>
+        <transition from="l0" to="l5" symbol="IGetChallenge">
+            <assignments/>
+        </transition>
+        <transition from="l1" to="l0" symbol="ONOK">
+            <assignments/>
+        </transition>
+        <transition from="l4" to="l0" symbol="OOK">
+            <assignments/>
+        </transition>
+        <transition from="l5" to="l6" symbol="OOK">
+            <assignments/>
+        </transition>
+        <transition from="l6" to="l1" symbol="IFailBAC">
+            <assignments/>
+        </transition>
+        <transition from="l6" to="l4" symbol="IReset">
+            <assignments/>
+        </transition>
+        <transition from="l6" to="l5" symbol="IGetChallenge">
+            <assignments/>
+        </transition>
+        <transition from="l6" to="l7" symbol="ICompleteBAC">
+            <assignments/>
+        </transition>
+        <transition from="l6" to="l9" symbol="ICA">
+            <assignments/>
+        </transition>
+        <transition from="l6" to="l9" symbol="IAA">
+            <assignments/>
+        </transition>
+        <transition from="l6" to="l9" symbol="ITA">
+            <assignments/>
+        </transition>
+        <transition from="l6" to="l9" symbol="IReadFile">
+            <assignments/>
+        </transition>
+        <transition from="l6" to="l9" symbol="IFailEAC">
+            <assignments/>
+        </transition>
+        <transition from="l7" to="l8" symbol="OOK">
+            <assignments/>
+        </transition>
+        <transition from="l8" to="l1" symbol="IFailBAC">
+            <assignments/>
+        </transition>
+        <transition from="l8" to="l1" symbol="ICompleteBAC">
+            <assignments/>
+        </transition>
+        <transition from="l8" to="l1" symbol="IGetChallenge">
+            <assignments/>
+        </transition>
+        <transition from="l8" to="l4" symbol="IReset">
+            <assignments/>
+        </transition>
+        <transition from="l8" to="l7" symbol="IAA">
+            <assignments/>
+        </transition>
+        <transition from="l8" to="l7" symbol="IReadFile">
+            <guard>c1 == p1</guard>
+            <assignments/>
+        </transition>
+        <transition from="l8" to="l7" symbol="IReadFile">
+            <guard>c3 == p1</guard>
+            <assignments/>
+        </transition>
+        <transition from="l8" to="l12" symbol="IReadFile">
+            <guard>(c1 != p1 &amp;&amp; c3 != p1)</guard>
+            <assignments/>
+        </transition>
+        <transition from="l8" to="l10" symbol="ICA">
+            <assignments/>
+        </transition>
+        <transition from="l8" to="l12" symbol="ITA">
+            <assignments/>
+        </transition>
+        <transition from="l8" to="l13" symbol="IFailEAC">
+            <assignments/>
+        </transition>
+        <transition from="l9" to="l6" symbol="ONOK">
+            <assignments/>
+        </transition>
+        <transition from="l10" to="l11" symbol="OOK">
+            <assignments/>
+        </transition>
+        <transition from="l11" to="l1" symbol="IFailBAC">
+            <assignments/>
+        </transition>
+        <transition from="l11" to="l1" symbol="ICompleteBAC">
+            <assignments/>
+        </transition>
+        <transition from="l11" to="l1" symbol="IGetChallenge">
+            <assignments/>
+        </transition>
+        <transition from="l11" to="l4" symbol="IReset">
+            <assignments/>
+        </transition>
+        <transition from="l11" to="l10" symbol="ICA">
+            <assignments/>
+        </transition>
+        <transition from="l11" to="l10" symbol="IAA">
+            <assignments/>
+        </transition>
+        <transition from="l11" to="l10" symbol="IReadFile">
+            <guard>c1 == p1</guard>
+            <assignments/>
+        </transition>
+        <transition from="l11" to="l10" symbol="IReadFile">
+            <guard>c3 == p1</guard>
+            <assignments/>
+        </transition>
+        <transition from="l11" to="l13" symbol="IReadFile">
+            <guard>(c1 != p1 &amp;&amp; c3 != p1)</guard>
+            <assignments/>
+        </transition>
+        <transition from="l11" to="l13" symbol="IFailEAC">
+            <assignments/>
+        </transition>
+        <transition from="l11" to="l14" symbol="ITA">
+            <assignments/>
+        </transition>
+        <transition from="l12" to="l8" symbol="ONOK">
+            <assignments/>
+        </transition>
+        <transition from="l13" to="l11" symbol="ONOK">
+            <assignments/>
+        </transition>
+        <transition from="l14" to="l15" symbol="OOK">
+            <assignments/>
+        </transition>
+        <transition from="l15" to="l1" symbol="IFailBAC">
+            <assignments/>
+        </transition>
+        <transition from="l15" to="l1" symbol="ICompleteBAC">
+            <assignments/>
+        </transition>
+        <transition from="l15" to="l1" symbol="IGetChallenge">
+            <assignments/>
+        </transition>
+        <transition from="l15" to="l4" symbol="IReset">
+            <assignments/>
+        </transition>
+        <transition from="l15" to="l13" symbol="IFailEAC">
+            <assignments/>
+        </transition>
+        <transition from="l15" to="l14" symbol="ICA">
+            <assignments/>
+        </transition>
+        <transition from="l15" to="l14" symbol="IAA">
+            <assignments/>
+        </transition>
+        <transition from="l15" to="l14" symbol="ITA">
+            <assignments/>
+        </transition>
+        <transition from="l15" to="l14" symbol="IReadFile">
+            <guard>c1 == p1</guard>
+            <assignments/>
+        </transition>
+        <transition from="l15" to="l14" symbol="IReadFile">
+            <guard>c2 == p1</guard>
+            <assignments/>
+        </transition>
+        <transition from="l15" to="l14" symbol="IReadFile">
+            <guard>c3 == p1</guard>
+            <assignments/>
+        </transition>
+        <transition from="l15" to="l16" symbol="IReadFile">
+            <guard>((c1 != p1 &amp;&amp; c2 != p1) &amp;&amp; c3 != p1)</guard>
+            <assignments/>
+        </transition>
+        <transition from="l16" to="l15" symbol="ONOK">
+            <assignments/>
+        </transition>
+    </transitions>
+</register-automaton>
