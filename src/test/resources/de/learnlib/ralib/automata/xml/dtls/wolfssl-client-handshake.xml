@@ -40,8 +40,6 @@
     <constants>
         <constant type="epoch_i" name="c1">0</constant>
         <constant type="epoch_i" name="c2">1</constant>
-        <constant type="epoch_o" name="c1">0</constant>
-        <constant type="epoch_o" name="c2">1</constant>
     </constants>
     <globals/>
     <locations>
