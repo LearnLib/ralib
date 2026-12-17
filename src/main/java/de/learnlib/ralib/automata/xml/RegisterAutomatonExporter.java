@@ -18,9 +18,7 @@ package de.learnlib.ralib.automata.xml;
 
 import java.io.OutputStream;
 import java.util.Collection;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
+import java.util.LinkedHashSet;
 import java.util.Map.Entry;
 import java.util.Set;
 import jakarta.xml.bind.JAXB;
@@ -50,8 +48,52 @@ import gov.nasa.jpf.constraints.api.Expression;
 public class RegisterAutomatonExporter {
 
     private static final ObjectFactory factory = new ObjectFactory();
+    /**
+     * Include all the assignments in the exported RA, including those which simply maintain the value of registers.
+     */
+	private boolean explicitAssignments;
 
-    private static RegisterAutomaton.Constants exportConstants(Constants consts) {
+	public RegisterAutomatonExporter() {
+		this(false);
+	}
+
+    public RegisterAutomatonExporter(boolean explicitAssignments) {
+    	this.explicitAssignments = explicitAssignments;
+    }
+
+    public void write(de.learnlib.ralib.automata.RegisterAutomaton ra, Constants c, OutputStream os) {
+
+        RegisterAutomaton ret = factory.createRegisterAutomaton();
+
+        Set<InputSymbol>  inputs  = new LinkedHashSet<>();
+        Set<OutputSymbol> outputs = new LinkedHashSet<>();
+        for (Transition t : ra.getTransitions()) {
+            ParameterizedSymbol ps = t.getLabel();
+            if (ps instanceof InputSymbol inputSymbol) {
+                inputs.add(inputSymbol);
+            } else {
+                outputs.add((OutputSymbol) ps);
+            }
+        }
+
+        RegisterAutomaton.Alphabet acts = factory.createRegisterAutomatonAlphabet();
+        acts.setInputs(exportInputs(inputs));
+        acts.setOutputs(exportOutputs(outputs));
+        ret.setAlphabet(acts);
+        ret.setConstants(exportConstants(c));
+        ret.setLocations(exportLocations(ra, ra.getStates()));
+        ret.setTransitions(exportTransitions(ra.getTransitions()));
+        ret.setGlobals(exportRegisters(ra.getRegisters()));
+
+        marschall(ret, os);
+    }
+
+
+    private void marschall(RegisterAutomaton ra, OutputStream os) {
+        JAXB.marshal(ra, os);
+    }
+
+    private RegisterAutomaton.Constants exportConstants(Constants consts) {
         RegisterAutomaton.Constants ret = factory.createRegisterAutomatonConstants();
         for (Entry<Constant, DataValue> e : consts) {
             RegisterAutomaton.Constants.Constant c = factory.createRegisterAutomatonConstantsConstant();
@@ -63,7 +105,7 @@ public class RegisterAutomatonExporter {
         return ret;
     }
 
-    private static RegisterAutomaton.Globals exportRegisters(Collection<Register> reg, Map<String,DataType> extra) {
+    private RegisterAutomaton.Globals exportRegisters(Collection<Register> reg) {
         RegisterAutomaton.Globals ret = factory.createRegisterAutomatonGlobals();
         for (Register r : reg) {
             RegisterAutomaton.Globals.Variable v = factory.createRegisterAutomatonGlobalsVariable();
@@ -72,17 +114,10 @@ public class RegisterAutomatonExporter {
             v.setValue("0");
             ret.getVariable().add(v);
         }
-        for (Entry<String, DataType> e : extra.entrySet()) {
-            RegisterAutomaton.Globals.Variable v = factory.createRegisterAutomatonGlobalsVariable();
-            v.setName(e.getKey());
-            v.setType(e.getValue().getName());
-            v.setValue("0");
-            ret.getVariable().add(v);
-        }
         return ret;
     }
 
-    private static RegisterAutomaton.Alphabet.Inputs exportInputs(Collection<InputSymbol> is) {
+    private RegisterAutomaton.Alphabet.Inputs exportInputs(Collection<InputSymbol> is) {
         RegisterAutomaton.Alphabet.Inputs ret = factory.createRegisterAutomatonAlphabetInputs();
         for (InputSymbol input : is) {
             RegisterAutomaton.Alphabet.Inputs.Symbol s = factory.createRegisterAutomatonAlphabetInputsSymbol();
@@ -100,7 +135,7 @@ public class RegisterAutomatonExporter {
         return ret;
     }
 
-    private static RegisterAutomaton.Alphabet.Outputs exportOutputs(Collection<OutputSymbol> os) {
+    private RegisterAutomaton.Alphabet.Outputs exportOutputs(Collection<OutputSymbol> os) {
         RegisterAutomaton.Alphabet.Outputs ret = factory.createRegisterAutomatonAlphabetOutputs();
         for (OutputSymbol output : os) {
             RegisterAutomaton.Alphabet.Outputs.Symbol s = factory.createRegisterAutomatonAlphabetOutputsSymbol();
@@ -118,7 +153,7 @@ public class RegisterAutomatonExporter {
         return ret;
     }
 
-    private static RegisterAutomaton.Locations exportLocations(
+    private RegisterAutomaton.Locations exportLocations(
             de.learnlib.ralib.automata.RegisterAutomaton ra, Collection<RALocation> locs) {
 
         RegisterAutomaton.Locations ret = factory.createRegisterAutomatonLocations();
@@ -135,13 +170,13 @@ public class RegisterAutomatonExporter {
         return ret;
     }
 
-    private static RegisterAutomaton.Transitions exportTransitions(Collection<Transition> trans, Map<String, DataType> tmp) {
+    private RegisterAutomaton.Transitions exportTransitions(Collection<Transition> trans) {
         RegisterAutomaton.Transitions ret =
                 factory.createRegisterAutomatonTransitions();
 
         for (Transition t : trans) {
             if (t instanceof OutputTransition outputTransition) {
-                ret.getTransition().add( exportOutputTransition(outputTransition, tmp));
+                ret.getTransition().add( exportOutputTransition(outputTransition));
             }
             else {
                 ret.getTransition().add(exportInputTransition(t));
@@ -150,7 +185,7 @@ public class RegisterAutomatonExporter {
         return ret;
     }
 
-    private static RegisterAutomaton.Transitions.Transition exportInputTransition(Transition t) {
+    private RegisterAutomaton.Transitions.Transition exportInputTransition(Transition t) {
         RegisterAutomaton.Transitions.Transition ret =
                 factory.createRegisterAutomatonTransitionsTransition();
 
@@ -165,8 +200,8 @@ public class RegisterAutomatonExporter {
         return ret;
     }
 
-    private static RegisterAutomaton.Transitions.Transition exportOutputTransition(
-            OutputTransition t, Map<String, DataType> tmp) {
+    private RegisterAutomaton.Transitions.Transition exportOutputTransition(
+            OutputTransition t) {
         RegisterAutomaton.Transitions.Transition ret =
                 factory.createRegisterAutomatonTransitionsTransition();
 
@@ -176,8 +211,6 @@ public class RegisterAutomatonExporter {
 
         RegisterAutomaton.Transitions.Transition.Assignments assign =
                 exportAssignments(t.getAssignment());
-
-        //ret.setGuard(exportGuard(t.getGuard()));
 
         String params = "";
         OutputMapping outMap = t.getOutput();
@@ -203,18 +236,18 @@ public class RegisterAutomatonExporter {
             }
             else {
                 SymbolicDataValue out = outMap.getOutput().get(p);
-                // assignments are assumed to happen before
-                // output by the parser
+                // to assign an output parameter a register value we have to use assignments, as output is performed after assignments,
+                // at which point the register value might have been lost/overwritten
+
                 if (out instanceof Register) {
-                    String tmpName = "tmp_" + out.getDataType().getName() + "_" + idx;
-                    tmp.put(tmpName, out.getDataType());
+                    String pName = "p" + idx;
                     RegisterAutomaton.Transitions.Transition.Assignments.Assign a =
                             factory.createRegisterAutomatonTransitionsTransitionAssignmentsAssign();
 
-                    a.setTo(tmpName);
+                    a.setTo(pName);
                     a.setValue(out.toString());
                     assign.getAssign().add(a);
-                    params += tmpName + ",";
+                    params += pName + ",";
                 } else {
                     params += out.toString() + ",";
                 }
@@ -232,7 +265,7 @@ public class RegisterAutomatonExporter {
         return ret;
     }
 
-    private static String exportGuard(Expression<Boolean> guard) {
+    private String exportGuard(Expression<Boolean> guard) {
         String g = guard.toString();
         if (!g.contains("=") && !g.contains("<") && !g.contains(">")) {
             return null;
@@ -241,14 +274,13 @@ public class RegisterAutomatonExporter {
         return serializedGuard;
     }
 
-    private static RegisterAutomaton.Transitions.Transition.Assignments exportAssignments(Assignment as) {
+    private RegisterAutomaton.Transitions.Transition.Assignments exportAssignments(Assignment as) {
         RegisterAutomaton.Transitions.Transition.Assignments ret =
                 factory.createRegisterAutomatonTransitionsTransitionAssignments();
         for (Entry<Register, ? extends SymbolicDataValue> e : as.getAssignment()) {
             RegisterAutomaton.Transitions.Transition.Assignments.Assign a =
                     factory.createRegisterAutomatonTransitionsTransitionAssignmentsAssign();
-
-            if (!e.getKey().equals(e.getValue())) {
+            if (explicitAssignments || !e.getKey().equals(e.getValue())) {
                 a.setTo(e.getKey().toString());
                 a.setValue(e.getValue().toString());
                 ret.getAssign().add(a);
@@ -256,37 +288,4 @@ public class RegisterAutomatonExporter {
         }
         return ret;
     }
-
-    private static void marschall(RegisterAutomaton ra, OutputStream os) {
-        JAXB.marshal(ra, os);
-    }
-
-    public static void write(de.learnlib.ralib.automata.RegisterAutomaton ra, Constants c, OutputStream os) {
-
-        RegisterAutomaton ret = factory.createRegisterAutomaton();
-
-        Set<InputSymbol>  inputs  = new HashSet<>();
-        Set<OutputSymbol> outputs = new HashSet<>();
-        for (Transition t : ra.getTransitions()) {
-            ParameterizedSymbol ps = t.getLabel();
-            if (ps instanceof InputSymbol inputSymbol) {
-                inputs.add(inputSymbol);
-            } else {
-                outputs.add((OutputSymbol) ps);
-            }
-        }
-
-        RegisterAutomaton.Alphabet acts = factory.createRegisterAutomatonAlphabet();
-        acts.setInputs(exportInputs(inputs));
-        acts.setOutputs(exportOutputs(outputs));
-        Map<String, DataType> tmp = new HashMap<>();
-        ret.setAlphabet(acts);
-        ret.setConstants(exportConstants(c));
-        ret.setLocations(exportLocations(ra, ra.getStates()));
-        ret.setTransitions(exportTransitions(ra.getTransitions(), tmp));
-        ret.setGlobals(exportRegisters(ra.getRegisters(), tmp));
-
-        marschall(ret, os);
-    }
-
 }
