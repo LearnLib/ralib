@@ -92,6 +92,7 @@ public class IOSimulator extends AbstractToolWithRandomWalk {
         OPTION_USE_SUFFIXOPT,
         OPTION_USE_FRESH_VALUES,
         OPTION_EXPORT_MODEL,
+        OPTION_EXPORT_EXPLICIT_ASSIGNMENTS,
         OPTION_USE_EQTEST,
         OPTION_MAX_ROUNDS,
         OPTION_TIMEOUT,
@@ -439,7 +440,7 @@ public class IOSimulator extends AbstractToolWithRandomWalk {
                 System.out.println("exporting model to model.xml");
                 try {
                     FileOutputStream fso = new FileOutputStream("model.xml");
-                    RegisterAutomatonExporter.write(hyp, consts, fso);
+                    new RegisterAutomatonExporter(exportExplicitAssignments).write(hyp, consts, fso);
 
                 } catch (FileNotFoundException ex) {
                     System.out.println("... export failed");

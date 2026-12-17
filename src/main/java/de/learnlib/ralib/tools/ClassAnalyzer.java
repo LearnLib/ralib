@@ -434,7 +434,7 @@ public class ClassAnalyzer extends AbstractToolWithRandomWalk {
                 System.out.println("exporting model to model.xml");
                 try {
                     FileOutputStream fso = new FileOutputStream("model.xml");
-                    RegisterAutomatonExporter.write(hyp, new Constants(), fso);
+                    new RegisterAutomatonExporter().write(hyp, new Constants(), fso);
                 } catch (FileNotFoundException ex) {
                     System.out.println("... export failed");
                 }

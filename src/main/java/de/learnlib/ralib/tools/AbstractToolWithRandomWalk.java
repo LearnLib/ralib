@@ -91,6 +91,10 @@ public abstract class AbstractToolWithRandomWalk implements RaLibTool {
             = new ConfigurationOption.BooleanOption("export.model",
                     "Export final model to model.xml", Boolean.FALSE, true);
 
+    protected static final ConfigurationOption.BooleanOption OPTION_EXPORT_EXPLICIT_ASSIGNMENTS
+    = new ConfigurationOption.BooleanOption("export.explicitassignments",
+            "Include all the assignments in the exported model", Boolean.FALSE, true);
+
     protected static final ConfigurationOption.BooleanOption OPTION_USE_SUFFIXOPT
             = new ConfigurationOption.BooleanOption("use.suffixopt",
                     "Do only use fresh values for non-free suffix values", Boolean.FALSE, true);
@@ -174,6 +178,8 @@ public abstract class AbstractToolWithRandomWalk implements RaLibTool {
 
     protected boolean exportModel = false;
 
+	protected boolean exportExplicitAssignments = false;
+
     protected boolean useFresh = false;
 
     protected final Map<String, TypedTheory> teacherClasses = new HashMap<>();
@@ -205,6 +211,7 @@ public abstract class AbstractToolWithRandomWalk implements RaLibTool {
         this.useSuffixOpt = OPTION_USE_SUFFIXOPT.parse(config);
         this.timeoutMillis = OPTION_TIMEOUT.parse(config);
         this.exportModel = OPTION_EXPORT_MODEL.parse(config);
+        this.exportExplicitAssignments = OPTION_EXPORT_EXPLICIT_ASSIGNMENTS.parse(config);
         this.useFresh = OPTION_USE_FRESH_VALUES.parse(config);
 
         this.learnerName = OPTION_LEARNER.parse(config);

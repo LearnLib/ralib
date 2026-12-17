@@ -150,49 +150,67 @@ public class RegisterAutomatonImporter {
 
             // guard
             String gstring = t.getGuard();
-            Expression<Boolean> p = ExpressionUtil.TRUE;
+            Expression<Boolean> guard = ExpressionUtil.TRUE;
             if (gstring != null) {
                 Map<String, SymbolicDataValue> map = buildValueMap(
                         constMap, regMap, (ps instanceof OutputSymbol) ? new LinkedHashMap<String, Parameter>() : paramMap);
                 ExpressionParser parser = new ExpressionParser(gstring, map);
-                p = parser.getPredicate();
+                guard = parser.getPredicate();
             }
 
-            // assignment
-            Set<Register> freshRegs = new HashSet<>();
-            VarMapping<Register, SymbolicDataValue> assignments = new VarMapping<>();
-            if (t.getAssignments() != null) {
-                for (RegisterAutomaton.Transitions.Transition.Assignments.Assign ass :
-                        t.getAssignments().getAssign()) {
-                    Register left = regMap.get(ass.to);
-                    SymbolicDataValue right;
-                    if ("__fresh__".equals(ass.value)) {
-                        freshRegs.add(left);
-                        continue;
+            if (ps instanceof InputSymbol) {
+            	VarMapping<Register, SymbolicDataValue> assignments = new VarMapping<>();
+            	if (t.getAssignments() != null) {
+                    for (RegisterAutomaton.Transitions.Transition.Assignments.Assign ass :
+                            t.getAssignments().getAssign()) {
+                        Register left = regMap.get(ass.to);
+                        SymbolicDataValue right = resolveValue(ass.value, paramMap, constMap, regMap);
+                        assignments.put(left, right);
                     }
-                    else if (paramMap.containsKey(ass.value)) {
-                        right = paramMap.get(ass.value);
-                    }
-                    else if (constMap.containsKey(ass.value)) {
-                        right = constMap.get(ass.value);
-                    }
-                    else {
-                        right = regMap.get(ass.value);
-                    }
-                    assignments.put(left, right);
                 }
+            	Assignment assign = new Assignment(assignments);
+            	LOGGER.trace(Category.DATASTRUCTURE, "Guard: {}", gstring);
+                InputTransition tIn = new InputTransition(guard, (InputSymbol) ps,
+                        from, to, assign);
+                LOGGER.trace(Category.EVENT, "Loading: {}", tIn);
+                iora.addTransition(from, ps, tIn);
             }
-            Assignment assign = new Assignment(assignments);
-
-            // output
-            if (ps instanceof OutputSymbol outputSymbol) {
+            else if (ps instanceof OutputSymbol outputSymbol) {
+            	Set<Register> freshRegs = new HashSet<>();
+                VarMapping<Register, SymbolicDataValue> assignments = new VarMapping<>();
+                VarMapping<Parameter, SymbolicDataValue> outputs = new VarMapping<>();
+                if (t.getAssignments() != null) {
+                    for (RegisterAutomaton.Transitions.Transition.Assignments.Assign ass :
+                            t.getAssignments().getAssign()) {
+                    	if (regMap.containsKey(ass.to)) {
+	                    	Register left = regMap.get(ass.to);
+	                        SymbolicDataValue right;
+	                        if ("__fresh__".equals(ass.value)) {
+	                            freshRegs.add(left);
+	                            continue;
+	                        }
+	                        else {
+	                        	right = resolveValue(ass.value, paramMap, constMap, regMap);
+	                        }
+	                        assignments.put(left, right);
+                    	} else if (paramMap.containsKey(ass.to)) {
+                    		Parameter param = paramMap.get(ass.to);
+                    		SymbolicDataValue right = resolveValue(ass.value, paramMap, constMap, regMap);
+                    		outputs.put(param, right);
+                    	}
+                    }
+                }
+                Assignment assign = new Assignment(assignments);
 
                 Parameter[] pList = paramList(ps);
                 int idx = 0;
-                VarMapping<Parameter, SymbolicDataValue> outputs = new VarMapping<>();
                 for (String s : pnames) {
                     //Parameter param = paramMap.get(s);
                     Parameter param = pList[idx++];
+                    // skip if the parameter has already been set via assignment
+                    if (outputs.containsKey(param)) {
+                    	continue;
+                    }
                     SymbolicDataValue source = null;
                     if (regMap.containsKey(s)) {
                         Register r = regMap.get(s);
@@ -222,21 +240,22 @@ public class RegisterAutomatonImporter {
                 fresh.removeAll(outputs.keySet());
                 OutputMapping outMap = new OutputMapping(fresh, outputs);
 
-                OutputTransition tOut = new OutputTransition(p, outMap,
+                OutputTransition tOut = new OutputTransition(guard, outMap,
                         outputSymbol, from, to, assign);
                 iora.addTransition(from, ps, tOut);
                 LOGGER.trace(Category.EVENT, "Loading: {}", tOut);
-            } // input
-            else {
-                assert freshRegs.isEmpty();
-
-                LOGGER.trace(Category.DATASTRUCTURE, "Guard: {}", gstring);
-                InputTransition tIn = new InputTransition(p, (InputSymbol) ps,
-                        from, to, assign);
-                LOGGER.trace(Category.EVENT, "Loading: {}", tIn);
-                iora.addTransition(from, ps, tIn);
             }
         }
+    }
+
+    @SafeVarargs
+	private SymbolicDataValue resolveValue(String value, Map<String, ? extends SymbolicDataValue> ... valueMaps) {
+    	for (Map<String, ? extends SymbolicDataValue> valueMap : valueMaps) {
+    		if (valueMap.containsKey(value)) {
+    			return valueMap.get(value);
+    		}
+    	}
+    	return null;
     }
 
     private void getAlphabet(RegisterAutomaton.Alphabet a) {
