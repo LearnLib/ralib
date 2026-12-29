@@ -11,6 +11,7 @@ import de.learnlib.ralib.automata.InputTransition;
 import de.learnlib.ralib.automata.MutableRegisterAutomaton;
 import de.learnlib.ralib.automata.RALocation;
 import de.learnlib.ralib.automata.RegisterAutomaton;
+import de.learnlib.ralib.data.Constants;
 import de.learnlib.ralib.data.DataType;
 import de.learnlib.ralib.data.SymbolicDataValue;
 import de.learnlib.ralib.data.SymbolicDataValue.Parameter;
@@ -37,7 +38,7 @@ public class TestIsAcceptable extends RaLibTestSuite {
     @Test
     public void testIsAcceptableOnSingletonState() {
         RaModel model = new RaModel(buildAutomaton(), false);
-        SplittingTree tree = new SplittingTree(model, A, B);
+        SplittingTree tree = new SplittingTree(model, new Constants(), A, B);
 
         Location[] locs = {model.getLocation(0), model.getLocation(1)};
 

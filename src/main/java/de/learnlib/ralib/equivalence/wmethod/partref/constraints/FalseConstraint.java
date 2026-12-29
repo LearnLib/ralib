@@ -7,7 +7,6 @@ import java.util.Set;
 import de.learnlib.ralib.data.Mapping;
 import de.learnlib.ralib.data.SymbolicDataValue;
 import de.learnlib.ralib.data.SymbolicDataValue.Register;
-import de.learnlib.ralib.data.SymbolicDataVariable;
 import gov.nasa.jpf.constraints.api.Expression;
 import gov.nasa.jpf.constraints.util.ExpressionUtil;
 
@@ -24,7 +23,7 @@ public class FalseConstraint implements Constraint {
     }
 
     @Override
-    public Mapping<? extends SymbolicDataValue, ? extends SymbolicDataVariable> toMapping() {
+    public Mapping<? extends SymbolicDataValue, ? extends SymbolicDataValue> toMapping() {
         return new Mapping<>();
     }
 

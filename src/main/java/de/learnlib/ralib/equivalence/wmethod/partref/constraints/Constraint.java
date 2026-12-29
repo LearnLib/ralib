@@ -17,6 +17,8 @@ import gov.nasa.jpf.constraints.api.Expression;
 
 public interface Constraint {
 
+//    public static final ConstraintSolver solver = new ConstraintSolver();
+
     public static final FalseConstraint FALSE = new FalseConstraint();
     public static final Constraint TRUE = trueConstraint();
 
@@ -24,7 +26,7 @@ public interface Constraint {
 
     public Expression<Boolean> toExpression();
 
-    public Mapping<? extends SymbolicDataValue, ? extends SymbolicDataVariable> toMapping();
+    public Mapping<? extends SymbolicDataValue, ? extends SymbolicDataValue> toMapping();
 
     public Constraint remap(Mapping<Register, ? extends SymbolicDataValue> remapping);
 
@@ -38,14 +40,14 @@ public interface Constraint {
 
     public Set<AtomicConstraint> getAtomics();
 
-    public static Constraint construct(SymbolicDataVariable dataValue, Relation relation, SymbolicDataValue param) {
+    public static Constraint construct(SymbolicDataValue dataValue, Relation relation, SymbolicDataValue param) {
         return new AtomicConstraint(dataValue, relation, param);
     }
 
-    public static Constraint construct(Map<SymbolicDataVariable, SymbolicDataValue> equalities) {
+    public static Constraint construct(Map<? extends SymbolicDataVariable, ? extends SymbolicDataValue> equalities) {
         List<Constraint> cl = new ArrayList<>();
-        for (Map.Entry<SymbolicDataVariable, SymbolicDataValue> e : equalities.entrySet()) {
-            Constraint c = construct(e.getKey(), Relation.EQ, e.getValue());
+        for (Map.Entry<? extends SymbolicDataVariable, ? extends SymbolicDataValue> e : equalities.entrySet()) {
+            Constraint c = construct((SymbolicDataValue) e.getKey(), Relation.EQ, e.getValue());
             cl.add(c);
         }
         return ConstraintList.construct(cl);
@@ -70,6 +72,8 @@ public interface Constraint {
     }
 
     public static boolean isSatisfiable(Constraint constraint) {
+//        Expression<Boolean> expr = constraint.toExpression();
+//        return solver.isSatisfiable(expr, new Mapping<>());
         if (constraint.equals(FALSE)) {
             return false;
         }
@@ -91,7 +95,14 @@ public interface Constraint {
         return true;
     }
 
+//    public static boolean implies(Constraint a, Expression<Boolean> b) {
+//      PropositionalCompound expr = new PropositionalCompound(a.toExpression(), LogicalOperator.IMPLY, b);
+//      return solver.isSatisfiable(expr, new Mapping<>());
+//    }
+
     public static boolean implies(Constraint a, Constraint b) {
+//        PropositionalCompound expr = new PropositionalCompound(a.toExpression(), LogicalOperator.IMPLY, b.toExpression());
+//        return solver.isSatisfiable(expr, new Mapping<>());
         if (a.equals(FALSE)) {
             return true;
         }
@@ -201,26 +212,26 @@ public interface Constraint {
     }
 
     private static Constraint removeElement(SymbolicDataValue l, SymbolicDataValue r, Constraint c) {
-        Set<Map.Entry<SymbolicDataVariable, SymbolicDataValue>> eqs = removeElement(l, r, c.getEqualities());
-        Set<Map.Entry<SymbolicDataVariable, SymbolicDataValue>> des = removeElement(l, r, c.getDisequalities());
+        Set<Map.Entry<SymbolicDataValue, SymbolicDataValue>> eqs = removeElement(l, r, c.getEqualities());
+        Set<Map.Entry<SymbolicDataValue, SymbolicDataValue>> des = removeElement(l, r, c.getDisequalities());
         Constraint[] constrs = new Constraint[eqs.size() + des.size()];
         int i = 0;
-        for (Map.Entry<SymbolicDataVariable, SymbolicDataValue> eq : eqs) {
+        for (Map.Entry<SymbolicDataValue, SymbolicDataValue> eq : eqs) {
             constrs[i++] = construct(eq.getKey(), Relation.EQ, eq.getValue());
         }
-        for (Map.Entry<SymbolicDataVariable, SymbolicDataValue> de : des) {
+        for (Map.Entry<SymbolicDataValue, SymbolicDataValue> de : des) {
             constrs[i++] = construct(de.getKey(), Relation.NEQ, de.getValue());
         }
         return construct(constrs);
     }
 
-    private static Set<Map.Entry<SymbolicDataVariable, SymbolicDataValue>> removeElement(SymbolicDataValue l, SymbolicDataValue r, Set<Map.Entry<SymbolicDataValue, SymbolicDataValue>> elems) {
-        Set<Map.Entry<SymbolicDataVariable, SymbolicDataValue>> ret = new LinkedHashSet<>();
+    private static Set<Map.Entry<SymbolicDataValue, SymbolicDataValue>> removeElement(SymbolicDataValue l, SymbolicDataValue r, Set<Map.Entry<SymbolicDataValue, SymbolicDataValue>> elems) {
+        Set<Map.Entry<SymbolicDataValue, SymbolicDataValue>> ret = new LinkedHashSet<>();
         for (Map.Entry<SymbolicDataValue, SymbolicDataValue> e : elems) {
             if (!(e.getKey().equals(l) && e.getValue().equals(r)) &&
                     !(e.getKey().equals(r) && e.getValue().equals(l))) {
                 assert e.getKey() instanceof SymbolicDataVariable;
-                ret.add(Map.entry((SymbolicDataVariable) e.getKey(), e.getValue()));
+                ret.add(Map.entry(e.getKey(), e.getValue()));
             }
         }
         return ret;

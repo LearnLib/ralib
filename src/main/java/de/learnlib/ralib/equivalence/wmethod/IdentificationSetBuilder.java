@@ -65,7 +65,7 @@ public class IdentificationSetBuilder {
             inacts[inputs.length] = RaModel.EMPTY_INPUT;
         }
         this.model = new RaModel(model, ioMode);
-        partref = new PartitionRefinement(this.model, ioMode, inacts);
+        partref = new PartitionRefinement(this.model, ioMode, consts, inacts);
         while (partref.hasNext()) {
             partition = partref.next();
         }

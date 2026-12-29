@@ -17,6 +17,7 @@ import de.learnlib.ralib.automata.InputTransition;
 import de.learnlib.ralib.automata.MutableRegisterAutomaton;
 import de.learnlib.ralib.automata.RALocation;
 import de.learnlib.ralib.automata.RegisterAutomaton;
+import de.learnlib.ralib.data.Constants;
 import de.learnlib.ralib.data.SymbolicDataValue;
 import de.learnlib.ralib.data.SymbolicDataValue.Parameter;
 import de.learnlib.ralib.data.SymbolicDataValue.QuantifiedSDV;
@@ -41,7 +42,7 @@ public class TestMultipleGuards extends RaLibTestSuite {
     @Test
     public void testMultiGuardDisjointedness() {
         RaModel model = new RaModel(AUTOMATON, false);
-        SplittingTree tree = new SplittingTree(model, A, B, C, RaModel.EMPTY_INPUT);
+        SplittingTree tree = new SplittingTree(model, new Constants(), A, B, C, RaModel.EMPTY_INPUT);
 
         Location[] l = { model.getLocation(0), model.getLocation(1), model.getLocation(2) };
 
@@ -68,7 +69,7 @@ public class TestMultipleGuards extends RaLibTestSuite {
     @Test
     public void testMultiguardGrouping() {
         RaModel model = new RaModel(buildGroupTestAutomaton(), false);
-        SplittingTree tree = new SplittingTree(model, D);
+        SplittingTree tree = new SplittingTree(model, new Constants(), D);
 
         Location[] l = { model.getLocation(0), model.getLocation(1), model.getLocation(2) };
         Register r1 = new Register(T, 1);
@@ -92,8 +93,8 @@ public class TestMultipleGuards extends RaLibTestSuite {
         success = tree.splitByOutput(b2, in);
         Assert.assertTrue(success);
 
-        Constraint d1Er1 = Constraint.construct(d1, Relation.EQ, r1);
-        Constraint d1Er2 = Constraint.construct(d1, Relation.EQ, r2);
+        Constraint d1Er1 = Constraint.construct((SymbolicDataValue) d1, Relation.EQ, r1);
+        Constraint d1Er2 = Constraint.construct((SymbolicDataValue) d1, Relation.EQ, r2);
         Leaf b2_1 = makeBlock(new SymbolicState(l[1], TRUE));
         Leaf b2_2 = makeBlock(new SymbolicState(l[2], Constraint.construct(d1Er1)));
         Leaf b2_3 = makeBlock(new SymbolicState(l[2], Constraint.construct(d1Er2)));

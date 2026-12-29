@@ -2,6 +2,7 @@ package de.learnlib.ralib.equivalence.wmethod;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
@@ -70,7 +71,7 @@ public class SequenceBuilder {
         Set<DataValue> vals = new LinkedHashSet<>();
 
         for (PSymbolInstance psi : inputSequence) {
-            vals.addAll(Set.of(psi.getParameterValues()));
+            vals.addAll(Arrays.asList(psi.getParameterValues()));
             ParameterValuation pars = ParameterValuation.fromPSymbolInstance(psi);
             boolean found = false;
             for (Transition t : l.getOut(psi.getBaseSymbol())) {

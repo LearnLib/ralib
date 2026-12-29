@@ -15,19 +15,19 @@ import gov.nasa.jpf.constraints.expressions.NumericComparator;
 
 public class AtomicConstraint implements Constraint {
 
-    protected SymbolicDataVariable dataValue;
+    protected SymbolicDataValue dataValue;
 
     protected Relation relation;
 
     protected SymbolicDataValue param;
 
-    protected AtomicConstraint(SymbolicDataVariable dataValue, Relation relation, SymbolicDataValue param) {
+    protected AtomicConstraint(SymbolicDataValue dataValue, Relation relation, SymbolicDataValue param) {
         this.dataValue = dataValue;
         this.relation = relation;
         this.param = param;
     }
 
-    public SymbolicDataVariable getDataValue() {
+    public SymbolicDataValue getDataValue() {
         return dataValue;
     }
 
@@ -56,8 +56,8 @@ public class AtomicConstraint implements Constraint {
     }
 
     @Override
-    public Mapping<? extends SymbolicDataValue, ? extends SymbolicDataVariable> toMapping() {
-        Mapping<SymbolicDataValue, SymbolicDataVariable> mapping = new Mapping<>();
+    public Mapping<? extends SymbolicDataValue, ? extends SymbolicDataValue> toMapping() {
+        Mapping<SymbolicDataValue, SymbolicDataValue> mapping = new Mapping<>();
         mapping.put(param, dataValue);
         return mapping;
     }
@@ -72,11 +72,15 @@ public class AtomicConstraint implements Constraint {
 
     @Override
     public AtomicConstraint offset(int k) {
+        SymbolicDataValue dataValue = this.dataValue;
         SymbolicDataValue param = this.param;
+        if (dataValue instanceof SymbolicDataVariable sdv) {
+            dataValue = (SymbolicDataValue) sdv.offset(k);
+        }
         if (param instanceof SymbolicDataVariable sdv) {
             param = (SymbolicDataValue) sdv.offset(k);
         }
-        return new AtomicConstraint(dataValue.offset(k), relation, param);
+        return new AtomicConstraint(dataValue, relation, param);
     }
 
     @Override

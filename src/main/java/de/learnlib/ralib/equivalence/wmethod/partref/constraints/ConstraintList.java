@@ -10,7 +10,6 @@ import java.util.Set;
 import de.learnlib.ralib.data.Mapping;
 import de.learnlib.ralib.data.SymbolicDataValue;
 import de.learnlib.ralib.data.SymbolicDataValue.Register;
-import de.learnlib.ralib.data.SymbolicDataVariable;
 import gov.nasa.jpf.constraints.api.Expression;
 import gov.nasa.jpf.constraints.util.ExpressionUtil;
 
@@ -64,8 +63,8 @@ public class ConstraintList implements Constraint, Iterable<Constraint> {
     }
 
     @Override
-    public Mapping<? extends SymbolicDataValue, ? extends SymbolicDataVariable> toMapping() {
-        Mapping<SymbolicDataValue, SymbolicDataVariable> mapping = new Mapping<>();
+    public Mapping<? extends SymbolicDataValue, ? extends SymbolicDataValue> toMapping() {
+        Mapping<SymbolicDataValue, SymbolicDataValue> mapping = new Mapping<>();
         for (Constraint c : constrs) {
             mapping.putAll(c.toMapping());
         }

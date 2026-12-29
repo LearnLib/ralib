@@ -19,6 +19,7 @@ import de.learnlib.ralib.automata.RALocation;
 import de.learnlib.ralib.automata.RegisterAutomaton;
 import de.learnlib.ralib.automata.output.OutputMapping;
 import de.learnlib.ralib.automata.output.OutputTransition;
+import de.learnlib.ralib.data.Constants;
 import de.learnlib.ralib.data.DataType;
 import de.learnlib.ralib.data.SymbolicDataValue;
 import de.learnlib.ralib.data.SymbolicDataValue.FreshSDV;
@@ -47,7 +48,7 @@ public class TestDisequalitySplit extends RaLibTestSuite {
     @Test
     public void testDisequalitySplit() {
         RaModel model = new RaModel(buildAutomaton(), true);
-        SplittingTree tree = new SplittingTree(model, A);
+        SplittingTree tree = new SplittingTree(model, new Constants(), A);
 
         Location[] l = {model.getLocation(0), model.getLocation(2), model.getLocation(5)};
 

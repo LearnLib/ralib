@@ -13,6 +13,8 @@ import org.testng.Assert;
 import org.testng.annotations.Test;
 
 import de.learnlib.ralib.RaLibTestSuite;
+import de.learnlib.ralib.data.Constants;
+import de.learnlib.ralib.data.SymbolicDataValue;
 import de.learnlib.ralib.data.SymbolicDataValue.QuantifiedSDV;
 import de.learnlib.ralib.data.SymbolicDataValue.Register;
 import de.learnlib.ralib.data.SymbolicDataValue.SDV;
@@ -30,7 +32,7 @@ public class TestSplittingTree extends RaLibTestSuite {
     @Test
     public void testSplittingTreeOnStack() {
         RaModel model = new RaModel(StackAutomatonExample.AUTOMATON, false);
-        SplittingTree tree = new SplittingTree(model, I_POP, I_PUSH);
+        SplittingTree tree = new SplittingTree(model, new Constants(), I_POP, I_PUSH);
         Location[] locs = getLocations(model);
 
         Register r1 = new Register(T_INT, 1);
@@ -138,7 +140,7 @@ public class TestSplittingTree extends RaLibTestSuite {
         RaModel model = new RaModel(IOStackAutomatonExample.AUTOMATON, true);
         Location[] locs = getLocations(model);
 
-        SplittingTree tree = new SplittingTree(model, I_POP, I_PUSH);
+        SplittingTree tree = new SplittingTree(model, new Constants(), I_POP, I_PUSH);
         Assert.assertFalse(tree.isAcceptable());
 
         Register r1 = new Register(T_INT, 1);
@@ -184,8 +186,8 @@ public class TestSplittingTree extends RaLibTestSuite {
         success = tree.splitByOutput(b1, in);
         Assert.assertTrue(success);
 
-        Constraint eEr1 = Constraint.construct(d2, Relation.EQ, r1);
-        Constraint eEr2 = Constraint.construct(d2, Relation.EQ, r2);
+        Constraint eEr1 = Constraint.construct((SymbolicDataValue) d2, Relation.EQ, r1);
+        Constraint eEr2 = Constraint.construct((SymbolicDataValue) d2, Relation.EQ, r2);
         Leaf b1_1 = makeBlock(new SymbolicState(locs[0], Constraint.TRUE));
         Leaf b1_2 = makeBlock(new SymbolicState(locs[1], Constraint.construct(d1Nr1, eEr1)),
                 new SymbolicState(locs[2], Constraint.construct(d1Nr2, eEr2)));
@@ -243,7 +245,7 @@ public class TestSplittingTree extends RaLibTestSuite {
         RaModel model = new RaModel(PureIOStackAutomatonExample.AUTOMATON, true);
         Location[] locs = getLocations(model);
 
-        SplittingTree tree = new SplittingTree(model, I_POP, I_PUSH);
+        SplittingTree tree = new SplittingTree(model, new Constants(), I_POP, I_PUSH);
         Assert.assertFalse(tree.isAcceptable());
 
         Register r1 = new Register(T_INT, 1);

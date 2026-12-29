@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 
 import de.learnlib.ralib.automata.RALocation;
+import de.learnlib.ralib.data.Constants;
 import de.learnlib.ralib.equivalence.wmethod.partref.automata.Location;
 import de.learnlib.ralib.equivalence.wmethod.partref.automata.RaModel;
 import de.learnlib.ralib.equivalence.wmethod.partref.symbolgen.SplittingIterator;
@@ -25,10 +26,10 @@ public class PartitionRefinement implements Iterator<Partition> {
     private boolean isStable;
     private boolean isInitial;
 
-    public PartitionRefinement(RaModel model, boolean ioMode, ParameterizedSymbol ... inacts) {
+    public PartitionRefinement(RaModel model, boolean ioMode, Constants consts, ParameterizedSymbol ... inacts) {
         this.model = model;
         this.inacts = inacts;
-        tree = new SplittingTree(model, inacts);
+        tree = new SplittingTree(model, consts, inacts);
         isAcceptable = tree.isAcceptable();
         isStable = tree.isStable();
         currPart = null;

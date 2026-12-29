@@ -61,7 +61,7 @@ public class RaEqualityGuard extends RaGuard {
         SymbolicDataValue reg = right.isParameter() ?
                 (SymbolicDataValue) vars[right.getId() - 1] :
                     right;
-        return Constraint.construct(dataValue, rel, reg);
+        return Constraint.construct((SymbolicDataValue) dataValue, rel, reg);
     }
 
     @Override

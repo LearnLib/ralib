@@ -13,6 +13,7 @@ import de.learnlib.ralib.automata.MutableRegisterAutomaton;
 import de.learnlib.ralib.automata.RALocation;
 import de.learnlib.ralib.automata.RegisterAutomaton;
 import de.learnlib.ralib.data.DataType;
+import de.learnlib.ralib.data.SymbolicDataValue;
 import de.learnlib.ralib.data.SymbolicDataValue.FreshSDV;
 import de.learnlib.ralib.data.SymbolicDataValue.Parameter;
 import de.learnlib.ralib.data.SymbolicDataValue.Register;
@@ -103,6 +104,7 @@ public class TestInputSymbolGenerator extends RaLibTestSuite {
 
         Assert.assertEquals(actual, expected);
     }
+
     private static RegisterAutomaton buildAutomaton() {
         MutableRegisterAutomaton ra = new MutableRegisterAutomaton();
 
@@ -161,7 +163,7 @@ public class TestInputSymbolGenerator extends RaLibTestSuite {
         Set<SymbolicState> states = new LinkedHashSet<>();
         SymbolicDataVariable d1 = new SDV(T, 1);
         Register r1 = new Register(T, 1);
-        states.add(new SymbolicState(l[1], Constraint.construct(d1, Relation.EQ, r1)));
+        states.add(new SymbolicState(l[1], Constraint.construct((SymbolicDataValue) d1, Relation.EQ, r1)));
         return new Leaf(states);
     }
 }

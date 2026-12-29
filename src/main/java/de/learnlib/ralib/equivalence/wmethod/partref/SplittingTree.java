@@ -11,9 +11,13 @@ import java.util.Optional;
 import java.util.Queue;
 import java.util.Set;
 
+import de.learnlib.ralib.data.Constants;
+import de.learnlib.ralib.data.DataValue;
+import de.learnlib.ralib.data.SymbolicDataValue.Constant;
 import de.learnlib.ralib.equivalence.wmethod.partref.automata.Location;
 import de.learnlib.ralib.equivalence.wmethod.partref.automata.RaModel;
 import de.learnlib.ralib.equivalence.wmethod.partref.constraints.Constraint;
+import de.learnlib.ralib.equivalence.wmethod.partref.constraints.Relation;
 import de.learnlib.ralib.words.ParameterizedSymbol;
 import net.automatalib.word.Word;
 
@@ -27,10 +31,16 @@ public class SplittingTree {
 
     private final ParameterizedSymbol[] inacts;
 
-    public SplittingTree(RaModel model, ParameterizedSymbol ... inacts) {
+    private final RegisterRenamer regRenamer;
+
+    private final Constraint constConstraint;
+
+    public SplittingTree(RaModel model, Constants consts, ParameterizedSymbol ... inacts) {
         this.model = model;
         this.inacts = inacts;
         this.parents = new LinkedHashMap<>();
+        regRenamer = new RegisterRenamer(model.getLocations());
+        constConstraint = getConstConstraint(consts);
         Set<SymbolicState> states = new LinkedHashSet<>();
         for (Location loc : model.getLocations()) {
             states.add(new SymbolicState(loc));
@@ -156,15 +166,11 @@ public class SplittingTree {
 
     public boolean splitByOutput(Leaf block, DSymbolInstance in) {
         assert getLeaves().contains(block) : "Not a leaf block";
-        List<Leaf> leaves = new ArrayList<>();
         Optional<List<Set<SymbolicState>>> children = computeChildren(block, in);
         if (children.isPresent()) {
             assert isValidSplit(block, children.get()) : "States lost after split";
-            for (Set<SymbolicState> states : children.get()) {
-                leaves.add(new Leaf(states));
-            }
             Word<DSymbolInstance> label = Word.fromLetter(in);
-            expand(block, label, leaves);
+            expand(block, label, children.get());
             return true;
         }
         return false;
@@ -179,14 +185,10 @@ public class SplittingTree {
             for (InnerNode parent : groups.get(i)) {
                 Optional<List<Set<SymbolicState>>> children = computeChildren(block, in, out, k, parent.getChildren());
                 if (children.isPresent()) {
-                    List<Leaf> leaves = new ArrayList<>();
-                    for (Set<SymbolicState> states : children.get()) {
-                        leaves.add(new Leaf(states));
-                    }
                     Word<DSymbolInstance> parentLabel = DSymbolInstance.offset(parent.getLabel(), k);
                     Word<DSymbolInstance> inWord = Word.fromLetter(in);
                     Word<DSymbolInstance> label = DSymbolInstance.append(inWord, parentLabel);
-                    expand(block, label, leaves);
+                    expand(block, label, children.get());
                     return true;
                 }
             }
@@ -204,7 +206,14 @@ public class SplittingTree {
         return suffixes;
     }
 
-    private void expand(Leaf leaf, Word<DSymbolInstance> label, List<Leaf> children) {
+    private void expand(Leaf leaf, Word<DSymbolInstance> label, List<Set<SymbolicState>> stateSets) {
+        List<Set<SymbolicState>> renamed = regRenamer.remap(stateSets);
+        List<Set<SymbolicState>> splitRenamed = splitIncompatibleConstConstraints(renamed);
+        List<Set<SymbolicState>> split = regRenamer.unmap(splitRenamed);
+        List<Leaf> children = new ArrayList<>();
+        for (Set<SymbolicState> states : split) {
+            children.add(new Leaf(states));
+        }
         InnerNode inner = new InnerNode(leaf, children, label);
         InnerNode parent = parents.get(leaf);
         if (parent == null) {
@@ -289,6 +298,39 @@ public class SplittingTree {
         return groups;
     }
 
+    private List<Set<SymbolicState>> splitIncompatibleConstConstraints(List<Set<SymbolicState>> children) {
+        List<Set<SymbolicState>> ret = new ArrayList<>();
+        for (Set<SymbolicState> states : children) {
+            ret.addAll(splitIncompatibleConstConstraints(states));
+        }
+        return ret;
+    }
+
+    private List<Set<SymbolicState>> splitIncompatibleConstConstraints(Set<SymbolicState> states) {
+        List<Set<SymbolicState>> children = new ArrayList<>();
+        Set<SymbolicState> compatible = new LinkedHashSet<>(states);
+        Set<SymbolicState> incompatible = new LinkedHashSet<>();
+
+        SymbolicState[] sarr = states.toArray(new SymbolicState[states.size()]);
+        for (int i = 0; i < sarr.length; i++) {
+            SymbolicState s1 = sarr[i];
+            for (int j = i + 1; j < sarr.length; j++) {
+                SymbolicState s2 = sarr[j];
+                Constraint conjunction = Constraint.construct(s1.getConstraints(), s2.getConstraints(), constConstraint);
+                if (!s1.getLocation().equals(s2.getLocation()) &&
+                        !Constraint.isSatisfiable(conjunction)) {
+                    incompatible.add(s2);
+                    compatible.remove(s2);
+                }
+            }
+        }
+        children.add(compatible);
+        if (compatible.size() != states.size()) {
+            children.addAll(splitIncompatibleConstConstraints(incompatible));
+        }
+        return children;
+    }
+
     @Override
     public String toString() {
         StringBuilder builder = new StringBuilder();
@@ -326,5 +368,73 @@ public class SplittingTree {
                 addBlockToGroup(child, groups);
             }
         }
+    }
+
+    private static List<Set<Constant>> getConstEqClasses(Constants consts) {
+        List<Set<Constant>> eqClasses = new ArrayList<>();
+        Set<Constant> handled = new LinkedHashSet<>();
+        for (Map.Entry<Constant, DataValue> e1 : consts.entrySet()) {
+            Constant c = e1.getKey();
+            if (!handled.contains(c)) {
+                handled.add(c);
+                Set<Constant> eqClass = new LinkedHashSet<>();
+                eqClass.add(c);
+                for (Map.Entry<Constant, DataValue> e2 : consts.entrySet()) {
+                    Constant cOther = e2.getKey();
+                    if (handled.contains(cOther)) {
+                        continue;
+                    }
+                    // if data values match, same equivalence class
+                    if (e1.getValue().equals(e2.getValue())) {
+                        handled.add(cOther);
+                        eqClass.add(cOther);
+                    }
+                }
+                eqClasses.add(eqClass);
+            }
+        }
+        return eqClasses;
+    }
+
+    private static Constraint getConstConstraint(Constants consts) {
+        List<Set<Constant>> eqClasses = getConstEqClasses(consts);
+        Constraint constr = Constraint.TRUE;
+
+        // equalities
+        for (Set<Constant> eqClass : eqClasses) {
+            constr = Constraint.construct(constr, getConstEq(eqClass));
+        }
+
+        // disequalities
+        for (int i = 0; i < eqClasses.size(); i++) {
+            Set<Constant> eqClass = eqClasses.get(i);
+            if (!eqClass.isEmpty()) {
+                Constant c1 = eqClass.iterator().next();
+                for (int j = i + 1; j < eqClasses.size(); j++) {
+                    Set<Constant> eqClassOther = eqClasses.get(j);
+                    if (!eqClassOther.isEmpty()) {
+                        Constant c2 = eqClassOther.iterator().next();
+                        Constraint deq = Constraint.construct(c1, Relation.NEQ, c2);
+                        constr = Constraint.construct(constr, deq);
+                    }
+                }
+            }
+        }
+
+        return constr;
+    }
+
+    private static Constraint getConstEq(Set<Constant> consts) {
+        if (consts.size() < 2) {
+            return Constraint.TRUE;
+        }
+        Constant[] carr = consts.toArray(new Constant[consts.size()]);
+        Constant c1 = carr[0];
+        Constraint constr = Constraint.TRUE;
+        for (int i = 1; i < carr.length; i++) {
+            Constraint eq = Constraint.construct(c1, Relation.EQ, carr[i]);
+            constr = Constraint.construct(constr, eq);
+        }
+        return constr;
     }
 }

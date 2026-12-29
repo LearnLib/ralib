@@ -8,6 +8,7 @@ import org.testng.annotations.Test;
 
 import de.learnlib.ralib.RaLibTestSuite;
 import de.learnlib.ralib.automata.RegisterAutomaton;
+import de.learnlib.ralib.data.Constants;
 import de.learnlib.ralib.equivalence.wmethod.partref.automata.RaModel;
 import de.learnlib.ralib.example.stack.IOStackAutomatonExample;
 import de.learnlib.ralib.example.stack.PureIOStackAutomatonExample;
@@ -33,7 +34,7 @@ public class TestPartitionRefinement extends RaLibTestSuite {
 
     private void testRunner(RegisterAutomaton ra, boolean ioMode, ParameterizedSymbol ... inputs) {
         RaModel model = new RaModel(ra, ioMode);
-        PartitionRefinement partref = new PartitionRefinement(model, ioMode, inputs);
+        PartitionRefinement partref = new PartitionRefinement(model, ioMode, new Constants(), inputs);
 
         Partition part = null;
         while (partref.hasNext()) {
