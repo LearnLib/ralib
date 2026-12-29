@@ -86,7 +86,8 @@ public class SplittingTree {
 
     private Optional<List<Set<SymbolicState>>> computeChildren(Leaf block, DSymbolInstance in) {
         List<Set<SymbolicState>> preconditions = new ArrayList<>();
-        Set<DSymbolInstance> outs = block.getPossibleOutputs(in, in.maxIndex() + 1);
+        int k = Integer.max(in.maxIndex(), maxIndex()) + 1;
+        Set<DSymbolInstance> outs = block.getPossibleOutputs(in, k);
         for (DSymbolInstance out : outs) {
             preconditions.add(block.computeOutputPreconditions(in, out));
         }
